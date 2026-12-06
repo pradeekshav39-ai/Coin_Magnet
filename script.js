@@ -1017,3 +1017,32 @@ export function updateHUD() {
   progressText.textContent = Math.floor(percent) + "%";
 }
 
+
+import { state } from "./state.js";
+import { LEVELS } from "./config.js";
+import { createCoins } from "./coins.js";
+import { createObstacles } from "./obstacles.js";
+import { resetPlayer } from "./player.js";
+import { updateHUD } from "./hud.js";
+
+export function prepareLevel() {
+  state.coinsCollected = 0;
+  state.lives = 3;
+  state.magnetActive = false;
+  state.magnetTime = 0;
+  state.invincible = 0;
+  state.particles = [];
+
+  resetPlayer();
+  createCoins(LEVELS[state.level].target);
+  createObstacles();
+  updateHUD();
+}
+
+export function getLevelName() {
+  return LEVELS[state.level].name;
+}
+
+export function getTarget() {
+  return LEVELS[state.level].target;
+}
