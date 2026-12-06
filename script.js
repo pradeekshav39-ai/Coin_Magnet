@@ -693,3 +693,35 @@ export function randomPosition() {
 export function distance(a, b) {
   return Math.hypot(a.x - b.x, a.y - b.y);
 }
+
+import { state } from "./state.js";
+
+let audio;
+
+export function playSound(frequency = 500, duration = 0.1) {
+  if (!state.sound) return;
+
+  try {
+    audio ??= new (window.AudioContext || window.webkitAudioContext)();
+
+    if (audio.state === "suspended") audio.resume();
+
+    const oscillator = audio.createOscillator();
+    const gain = audio.createGain();
+
+    oscillator.connect(gain);
+    gain.connect(audio.destination);
+
+    oscillator.frequency.value = frequency;
+    oscillator.type = "sine";
+    gain.gain.setValueAtTime(0.08, audio.currentTime);
+    gain.gain.exponentialRampToValueAtTime(
+      0.001, audio.currentTime + duration
+    );
+
+    oscillator.start();
+    oscillator.stop(audio.currentTime + duration);
+  } catch (error) {
+    console.log("Audio unavailable");
+  }
+}
