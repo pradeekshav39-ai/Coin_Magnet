@@ -1,17 +1,24 @@
 
 @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;900&display=swap');
 
-* { box-sizing: border-box; margin: 0; padding: 0; }
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
 
 body {
   min-height: 100vh;
   padding: 18px;
-  background: radial-gradient(circle at top,#30477e,#10152f 70%);
+  background: radial-gradient(circle at top, #30477e, #10152f 70%);
   color: white;
-  font-family: Nunito, sans-serif;
+  font-family: 'Nunito', sans-serif;
 }
 
-.shell { max-width: 1000px; margin: auto; }
+.shell {
+  max-width: 1000px;
+  margin: auto;
+}
 
 header {
   display: flex;
@@ -20,35 +27,54 @@ header {
   margin-bottom: 20px;
 }
 
-.logo { font-size: 43px; }
-header h1 { color: #ffda70; letter-spacing: 2px; font-size: 27px; }
-header p { color: #aabce8; font-size: 10px; letter-spacing: 3px; }
-header button { margin-left: auto; }
+.logo {
+  font-size: 43px;
+}
+
+header h1 {
+  color: #ffda70;
+  letter-spacing: 2px;
+  font-size: 27px;
+}
+
+header p {
+  color: #aabce8;
+  font-size: 10px;
+  letter-spacing: 3px;
+}
 
 button {
   cursor: pointer;
   border: 0;
   font-family: inherit;
   font-weight: 900;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+button:active {
+  transform: scale(0.96);
 }
 
 #soundBtn {
+  margin-left: auto;
   background: #293c6a;
   border: 1px solid #667eaf;
   border-radius: 12px;
   padding: 12px;
   font-size: 20px;
+  color: white;
 }
 
 .stats {
   display: grid;
-  grid-template-columns: repeat(4,1fr);
+  grid-template-columns: repeat(4, 1fr);
   gap: 10px;
   margin-bottom: 17px;
 }
 
 .stats div {
-  background: linear-gradient(140deg,#304678,#1b294c);
+  background: linear-gradient(140deg, #304678, #1b294c);
   border: 1px solid #536b9e;
   border-radius: 13px;
   padding: 12px;
@@ -84,8 +110,8 @@ button {
 #progressBar {
   width: 0;
   height: 100%;
-  background: linear-gradient(90deg,#ffae35,#fff09a);
-  transition: width .2s;
+  background: linear-gradient(90deg, #ffae35, #fff09a);
+  transition: width 0.2s;
 }
 
 .game-area {
@@ -111,9 +137,12 @@ canvas {
   display: grid;
   place-items: center;
   padding: 15px;
+  z-index: 2;
 }
 
-.overlay.hidden { display: none; }
+.overlay.hidden {
+  display: none;
+}
 
 .panel {
   max-width: 390px;
@@ -122,19 +151,31 @@ canvas {
   padding: 25px;
   border: 1px solid #7187bc;
   border-radius: 22px;
-  background: linear-gradient(145deg,#344a7c,#192447);
+  background: linear-gradient(145deg, #344a7c, #192447);
 }
 
-.big { font-size: 58px; }
-.panel h2 { color: #ffda70; margin: 8px 0; }
-.panel p { color: #d3def6; font-size: 14px; line-height: 1.6; }
+.big {
+  font-size: 58px;
+}
+
+.panel h2 {
+  color: #ffda70;
+  margin: 8px 0;
+}
+
+.panel p {
+  color: #d3def6;
+  font-size: 14px;
+  line-height: 1.6;
+}
 
 #mainBtn {
-  background: linear-gradient(90deg,#ffb83f,#ffe58b);
+  background: linear-gradient(90deg, #ffb83f, #ffe58b);
   color: #30243a;
   border-radius: 30px;
   padding: 14px 25px;
   margin-top: 18px;
+  font-size: 15px;
 }
 
 .controls {
@@ -145,7 +186,11 @@ canvas {
   margin-top: 17px;
 }
 
-.dpad { display: none; text-align: center; }
+.dpad {
+  display: none;
+  text-align: center;
+}
+
 .dpad button {
   width: 47px;
   height: 43px;
@@ -159,31 +204,78 @@ canvas {
   user-select: none;
 }
 
-.actions { display: flex; gap: 10px; }
+.actions {
+  display: flex;
+  gap: 10px;
+}
+
 .actions button {
   padding: 13px 20px;
   border-radius: 12px;
   background: #344a7b;
   color: white;
 }
-#magnetBtn { background: linear-gradient(90deg,#ffb83f,#ffe58b); color: #30243a; }
 
-.hint, footer {
+#magnetBtn {
+  background: linear-gradient(90deg, #ffb83f, #ffe58b);
+  color: #30243a;
+}
+
+#pauseBtn {
+  min-width: 120px;
+}
+
+.hint,
+footer {
   color: #a8b9e3;
   text-align: center;
   font-size: 12px;
   margin-top: 20px;
 }
 
-@media(max-width:650px) {
-  body { padding: 10px; }
-  header h1 { font-size: 21px; }
-  .stats { grid-template-columns: repeat(2,1fr); gap: 7px; }
-  .stats div { padding: 9px; }
-  .stats strong { font-size: 19px; }
-  .dpad { display: block; }
-  .controls { flex-direction: column; }
-  .actions { width: 100%; }
-  .actions button { flex: 1; }
-  .hint { display: none; }
+@media (max-width: 650px) {
+  body {
+    padding: 10px;
+  }
+
+  header h1 {
+    font-size: 21px;
+  }
+
+  .stats {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 7px;
+  }
+
+  .stats div {
+    padding: 9px;
+  }
+
+  .stats strong {
+    font-size: 19px;
+  }
+
+  .dpad {
+    display: block;
+  }
+
+  .controls {
+    flex-direction: column;
+  }
+
+  .actions {
+    width: 100%;
+  }
+
+  .actions button {
+    flex: 1;
+  }
+
+  .hint {
+    display: none;
+  }
+
+  .panel {
+    padding: 18px;
+  }
 }
