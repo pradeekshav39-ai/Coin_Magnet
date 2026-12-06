@@ -1046,3 +1046,55 @@ export function getLevelName() {
 export function getTarget() {
   return LEVELS[state.level].target;
 }
+
+import { state } from "./state.js";
+import { distance } from "./canvas.js";
+import { playSound } from "./audio.js";
+import { createParticles } from "./particles.js";
+import { updateHUD } from "./hud.js";
+import { getTarget } from "./levels.js";
+
+export function checkCollisions(onLevelComplete, onGameOver) {
+  const player = state.player;
+
+  state.coins.forEach(coin => {
+    if (coin.collected) return;
+
+    if (distance(player, coin) < player.radius + coin.radius + 3) {
+      coin.collected = true;
+      state.coinsCollected++;
+      state.score += 10;
+
+      createParticles(coin.x, coin.y);
+      playSound(700, 0.08);
+      updateHUD();
+
+      if (state.coinsCollected >= getTarget()) {
+        onLevelComplete();
+      }
+    }
+  });
+
+  if (state.invincible > 0) return;
+
+  for (const obstacle of state.obstacles) {
+    if (distance(player, obstacle) < player.radius + obstacle.radius) {
+      state.lives--;
+      state.invincible = 1000;
+
+      createParticles(player.x, player.y, "#ff657f", 14);
+      playSound(160, 0.18);
+      updateHUD();
+
+      const dx = player.x - obstacle.x;
+      const dy = player.y - obstacle.y;
+      const d = Math.hypot(dx, dy) || 1;
+
+      player.x += dx / d * 32;
+      player.y += dy / d * 32;
+
+      if (state.lives <= 0) onGameOver();
+      break;
+    }
+  }
+}
