@@ -861,3 +861,41 @@ export function drawCoins(ctx) {
     ctx.restore();
   });
 }
+
+import { state } from "./state.js";
+import { LEVELS, MAGNET_DURATION } from "./config.js";
+import { distance } from "./canvas.js";
+import { playSound } from "./audio.js";
+
+export function activateMagnet() {
+  if (!state.running || state.paused || state.magnetActive) return;
+
+  state.magnetActive = true;
+  state.magnetTime = MAGNET_DURATION;
+  playSound(850, 0.15);
+}
+
+export function updateMagnet(delta) {
+  if (!state.magnetActive) return;
+
+  state.magnetTime -= delta;
+
+  if (state.magnetTime <= 0) {
+    state.magnetActive = false;
+  }
+
+  const range = LEVELS[state.level].magnet;
+  const player = state.player;
+
+  state.coins.forEach(coin => {
+    if (coin.collected) return;
+
+    const d = distance(player, coin);
+
+    if (d < range && d > 0) {
+      coin.x += ((player.x - coin.x) / d) * 2.7;
+      coin.y += ((player.y - coin.y) / d) * 2.7;
+    }
+  });
+}
+
