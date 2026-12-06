@@ -899,3 +899,59 @@ export function updateMagnet(delta) {
   });
 }
 
+import { state } from "./state.js";
+import { LEVELS, WIDTH, HEIGHT } from "./config.js";
+import { randomPosition } from "./canvas.js";
+
+export function createObstacles() {
+  state.obstacles = [];
+
+  const settings = LEVELS[state.level];
+
+  for (let i = 0; i < settings.obstacles; i++) {
+    const pos = randomPosition();
+
+    state.obstacles.push({
+      x: pos.x,
+      y: pos.y,
+      radius: 21,
+      dx: (Math.random() > 0.5 ? 1 : -1) * settings.speed,
+      dy: (Math.random() > 0.5 ? 1 : -1) * settings.speed
+    });
+  }
+}
+
+export function updateObstacles(delta) {
+  const step = Math.min(delta / 16.67, 2);
+
+  state.obstacles.forEach(o => {
+    o.x += o.dx * step;
+    o.y += o.dy * step;
+
+    if (o.x < o.radius || o.x > WIDTH - o.radius) o.dx *= -1;
+    if (o.y < o.radius || o.y > HEIGHT - o.radius) o.dy *= -1;
+  });
+}
+
+export function drawObstacles(ctx) {
+  state.obstacles.forEach(o => {
+    ctx.save();
+    ctx.shadowColor = "#ff506e";
+    ctx.shadowBlur = 14;
+    ctx.fillStyle = "#e84f70";
+    ctx.beginPath();
+    ctx.arc(o.x, o.y, o.radius, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.shadowBlur = 0;
+    ctx.strokeStyle = "#ffb3c1";
+    ctx.lineWidth = 3;
+    ctx.stroke();
+    ctx.fillStyle = "white";
+    ctx.font = "bold 18px Arial";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText("!", o.x, o.y);
+    ctx.restore();
+  });
+}
+
