@@ -1222,3 +1222,124 @@ document.getElementById("magnetBtn")
 export function clearControls() {
   touch.clear();
 }
+
+import { state } from "./state.js";
+import { prepareLevel } from "./levels.js";
+import { updateHUD } from "./hud.js";
+import { startLoop, stopLoop } from "./loop.js";
+import { renderGame } from "./renderer.js";
+import { playSound } from "./audio.js";
+import { clearControls } from "./controls.js";
+
+const overlay = document.getElementById("overlay");
+const emoji = document.getElementById("overlayEmoji");
+const title = document.getElementById("overlayTitle");
+const message = document.getElementById("overlayMessage");
+const mainBtn = document.getElementById("mainBtn");
+
+function showScreen(icon, heading, description, button, action) {
+  state.running = false;
+  state.paused = false;
+  stopLoop();
+  clearControls();
+
+  emoji.textContent = icon;
+  title.textContent = heading;
+  message.textContent = description;
+  mainBtn.textContent = button;
+  mainBtn.onclick = action;
+
+  overlay.classList.remove("hidden");
+}
+
+function startLevel() {
+  prepareLevel();
+  state.running = true;
+  state.paused = false;
+  overlay.classList.add("hidden");
+  startLoop(callbacks);
+}
+
+function startGame() {
+  state.level = 0;
+  state.score = 0;
+  prepareLevel();
+  startLevel();
+  playSound(600);
+}
+
+function nextLevel() {
+  if (state.level < 2) {
+    state.level++;
+
+    showScreen(
+      "🌟",
+      `LEVEL ${state.level} COMPLETE!`,
+      "Fantastic! Get ready for the next magnetic challenge.",
+      "NEXT LEVEL ▶",
+      startLevel
+    );
+
+    playSound(800, 0.2);
+  } else {
+    showScreen(
+      "🏆",
+      "YOU ARE A CHAMPION!",
+      `You completed all 3 levels! Your final score is ${state.score}.`,
+      "PLAY AGAIN ↻",
+      startGame
+    );
+
+    playSound(950, 0.3);
+  }
+}
+
+function gameOver() {
+  showScreen(
+    "💔",
+    "GAME OVER",
+    `Your final score is ${state.score}. Try again!`,
+    "RESTART ↻",
+    startGame
+  );
+}
+
+const callbacks = {
+  onLevelComplete: nextLevel,
+  onGameOver: gameOver
+};
+
+document.getElementById("pauseBtn").addEventListener("click", () => {
+  if (!state.running) return;
+
+  state.paused = !state.paused;
+
+  if (state.paused) {
+    stopLoop();
+    showScreen(
+      "⏸️",
+      "GAME PAUSED",
+      "Your adventure is waiting!",
+      "RESUME ▶",
+      () => {
+        state.paused = false;
+        state.running = true;
+        overlay.classList.add("hidden");
+        startLoop(callbacks);
+      }
+    );
+  } else {
+    overlay.classList.add("hidden");
+    startLoop(callbacks);
+  }
+});
+
+document.getElementById("soundBtn").addEventListener("click", event => {
+  state.sound = !state.sound;
+  event.currentTarget.textContent = state.sound ? "🔊" : "🔇";
+  if (state.sound) playSound(500);
+});
+
+mainBtn.onclick = startGame;
+updateHUD();
+renderGame();
