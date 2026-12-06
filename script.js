@@ -725,3 +725,37 @@ export function playSound(frequency = 500, duration = 0.1) {
     console.log("Audio unavailable");
   }
 }
+
+export const keys = {};
+export const touch = new Set();
+
+window.addEventListener("keydown", event => {
+  const key = event.key.toLowerCase();
+
+  if (["arrowup","arrowdown","arrowleft","arrowright"," "].includes(key)) {
+    event.preventDefault();
+  }
+
+  keys[key] = true;
+});
+
+window.addEventListener("keyup", event => {
+  keys[event.key.toLowerCase()] = false;
+});
+
+export function getMovement() {
+  let x = 0;
+  let y = 0;
+
+  if (keys.arrowleft || keys.a || touch.has("left")) x--;
+  if (keys.arrowright || keys.d || touch.has("right")) x++;
+  if (keys.arrowup || keys.w || touch.has("up")) y--;
+  if (keys.arrowdown || keys.s || touch.has("down")) y++;
+
+  if (x && y) {
+    x *= Math.SQRT1_2;
+    y *= Math.SQRT1_2;
+  }
+
+  return { x, y };
+}
