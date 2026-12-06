@@ -759,3 +759,60 @@ export function getMovement() {
 
   return { x, y };
 }
+
+import { state } from "./state.js";
+import { WIDTH, HEIGHT, PLAYER_SPEED, PLAYER_RADIUS } from "./config.js";
+import { getMovement } from "./input.js";
+
+export function resetPlayer() {
+  state.player.x = WIDTH / 2;
+  state.player.y = HEIGHT / 2;
+  state.player.radius = PLAYER_RADIUS;
+}
+
+export function updatePlayer(delta) {
+  const move = getMovement();
+  const step = Math.min(delta / 16.67, 2);
+
+  state.player.x += move.x * PLAYER_SPEED * step;
+  state.player.y += move.y * PLAYER_SPEED * step;
+
+  const r = state.player.radius;
+
+  state.player.x = Math.max(r + 4, Math.min(WIDTH - r - 4, state.player.x));
+  state.player.y = Math.max(r + 4, Math.min(HEIGHT - r - 4, state.player.y));
+}
+
+export function drawPlayer(ctx) {
+  const p = state.player;
+
+  if (state.invincible > 0 && Math.floor(state.invincible / 100) % 2 === 0) return;
+
+  if (state.magnetActive) {
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, 110, 0, Math.PI * 2);
+    ctx.fillStyle = "#60caff12";
+    ctx.fill();
+    ctx.strokeStyle = "#70caff66";
+    ctx.setLineDash([7, 7]);
+    ctx.stroke();
+    ctx.setLineDash([]);
+  }
+
+  ctx.save();
+  ctx.shadowColor = "#5ccaff";
+  ctx.shadowBlur = 20;
+  ctx.fillStyle = "#42a9ee";
+  ctx.beginPath();
+  ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = "#c3efff";
+  ctx.lineWidth = 3;
+  ctx.stroke();
+  ctx.shadowBlur = 0;
+  ctx.font = "24px Arial";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText("🧲", p.x, p.y);
+  ctx.restore();
+}
