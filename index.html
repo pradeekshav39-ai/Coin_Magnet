@@ -16,7 +16,7 @@
         <h1>COIN MAGNET</h1>
         <p>MAGNETIC COIN ADVENTURE</p>
       </div>
-      <button id="soundBtn">🔊</button>
+      <button id="soundBtn" aria-label="Toggle sound">🔊</button>
     </header>
 
     <section class="stats">
@@ -27,17 +27,21 @@
     </section>
 
     <div class="progress-label">
-      <span>COIN COLLECTION</span><span id="progressText">0%</span>
+      <span>COIN COLLECTION</span>
+      <span id="progressText">0%</span>
     </div>
     <div class="progress"><div id="progressBar"></div></div>
 
     <section class="game-area">
       <canvas id="gameCanvas" width="900" height="520"></canvas>
+
       <div id="overlay" class="overlay">
         <div class="panel">
           <div id="overlayEmoji" class="big">🧲</div>
           <h2 id="overlayTitle">COIN MAGNET</h2>
-          <p id="overlayMessage">Collect coins, activate your magnet and avoid obstacles!</p>
+          <p id="overlayMessage">
+            Collect coins, activate your magnet and avoid obstacles!
+          </p>
           <button id="mainBtn">START GAME ▶</button>
         </div>
       </div>
@@ -45,13 +49,14 @@
 
     <section class="controls">
       <div class="dpad">
-        <button data-dir="up">▲</button>
+        <button data-dir="up" aria-label="Move up">▲</button>
         <div>
-          <button data-dir="left">◀</button>
-          <button data-dir="down">▼</button>
-          <button data-dir="right">▶</button>
+          <button data-dir="left" aria-label="Move left">◀</button>
+          <button data-dir="down" aria-label="Move down">▼</button>
+          <button data-dir="right" aria-label="Move right">▶</button>
         </div>
       </div>
+
       <div class="actions">
         <button id="magnetBtn">🧲 MAGNET</button>
         <button id="pauseBtn">Ⅱ PAUSE</button>
@@ -62,6 +67,6 @@
     <footer>✨ COLLECT • ATTRACT • WIN ✨</footer>
   </main>
 
-  <script type="module" src="js/main.js"></script>
+  <script src="script.js"></script>
 </body>
 </html>
