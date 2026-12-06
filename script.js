@@ -994,3 +994,26 @@ export function drawParticles(ctx) {
   ctx.globalAlpha = 1;
 }
 
+import { state } from "./state.js";
+import { LEVELS } from "./config.js";
+
+const scoreEl = document.getElementById("score");
+const coinsEl = document.getElementById("coins");
+const livesEl = document.getElementById("lives");
+const levelEl = document.getElementById("level");
+const bar = document.getElementById("progressBar");
+const progressText = document.getElementById("progressText");
+
+export function updateHUD() {
+  const target = LEVELS[state.level].target;
+  const percent = Math.min(100, state.coinsCollected / target * 100);
+
+  scoreEl.textContent = state.score;
+  coinsEl.textContent = `${state.coinsCollected}/${target}`;
+  livesEl.textContent = state.lives;
+  levelEl.textContent = state.level + 1;
+
+  bar.style.width = percent + "%";
+  progressText.textContent = Math.floor(percent) + "%";
+}
+
