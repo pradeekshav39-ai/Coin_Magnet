@@ -1195,3 +1195,30 @@ export function startLoop(callbacks) {
 export function stopLoop() {
   cancelAnimationFrame(frame);
 }
+
+
+import { touch } from "./input.js";
+import { activateMagnet } from "./magnet.js";
+
+document.querySelectorAll("[data-dir]").forEach(button => {
+  const direction = button.dataset.dir;
+
+  button.addEventListener("pointerdown", event => {
+    event.preventDefault();
+    touch.add(direction);
+    button.setPointerCapture(event.pointerId);
+  });
+
+  const release = () => touch.delete(direction);
+
+  button.addEventListener("pointerup", release);
+  button.addEventListener("pointercancel", release);
+  button.addEventListener("lostpointercapture", release);
+});
+
+document.getElementById("magnetBtn")
+  .addEventListener("click", activateMagnet);
+
+export function clearControls() {
+  touch.clear();
+}
