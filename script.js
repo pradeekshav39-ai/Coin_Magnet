@@ -1098,3 +1098,45 @@ export function checkCollisions(onLevelComplete, onGameOver) {
     }
   }
 }
+
+import { ctx } from "./canvas.js";
+import { WIDTH, HEIGHT } from "./config.js";
+import { state } from "./state.js";
+import { drawPlayer } from "./player.js";
+import { drawCoins } from "./coins.js";
+import { drawObstacles } from "./obstacles.js";
+import { drawParticles } from "./particles.js";
+import { getLevelName } from "./levels.js";
+
+export function renderGame() {
+  const gradient = ctx.createLinearGradient(0, 0, WIDTH, HEIGHT);
+  gradient.addColorStop(0, "#19345a");
+  gradient.addColorStop(1, "#101b35");
+
+  ctx.fillStyle = gradient;
+  ctx.fillRect(0, 0, WIDTH, HEIGHT);
+
+  ctx.strokeStyle = "#ffffff0b";
+  for (let x = 0; x < WIDTH; x += 40) {
+    ctx.beginPath();
+    ctx.moveTo(x, 0);
+    ctx.lineTo(x, HEIGHT);
+    ctx.stroke();
+  }
+
+  for (let y = 0; y < HEIGHT; y += 40) {
+    ctx.beginPath();
+    ctx.moveTo(0, y);
+    ctx.lineTo(WIDTH, y);
+    ctx.stroke();
+  }
+
+  ctx.fillStyle = "#ffffffbb";
+  ctx.font = "bold 14px Arial";
+  ctx.fillText(`LEVEL ${state.level + 1} • ${getLevelName()}`, 18, 25);
+
+  drawCoins(ctx);
+  drawObstacles(ctx);
+  drawParticles(ctx);
+  drawPlayer(ctx);
+}
