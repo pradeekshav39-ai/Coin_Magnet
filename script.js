@@ -653,3 +653,24 @@ export const PLAYER_RADIUS = 19;
 export const PLAYER_SPEED = 4;
 export const MAGNET_DURATION = 5000;
 export const INVINCIBLE_DURATION = 1000;
+
+export const state = {
+  level: 0,
+  score: 0,
+  coinsCollected: 0,
+  lives: 3,
+  running: false,
+  paused: false,
+  sound: true,
+  magnetActive: false,
+  magnetTime: 0,
+  invincible: 0,
+  coins: [],
+  obstacles: [],
+  particles: [],
+  player: {
+    x: 450,
+    y: 260,
+    radius: 19
+  }
+};
