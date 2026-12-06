@@ -1,5 +1,5 @@
 
-@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;900&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800;900&display=swap');
 
 * {
   box-sizing: border-box;
@@ -10,60 +10,61 @@
 body {
   min-height: 100vh;
   padding: 18px;
-  background: radial-gradient(circle at top, #30477e, #10152f 70%);
-  color: white;
+  background: radial-gradient(circle at top, #30477e, #10152f 72%);
+  color: #fff;
   font-family: 'Nunito', sans-serif;
 }
 
-.shell {
+button {
+  border: 0;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 900;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  user-select: none;
+}
+
+button:active {
+  transform: scale(.96);
+}
+
+.container {
   max-width: 1000px;
   margin: auto;
 }
 
-header {
+.topbar {
   display: flex;
   align-items: center;
   gap: 13px;
   margin-bottom: 20px;
 }
 
-.logo {
+.brand-icon {
   font-size: 43px;
 }
 
-header h1 {
+.topbar h1 {
   color: #ffda70;
-  letter-spacing: 2px;
   font-size: 27px;
+  letter-spacing: 2px;
 }
 
-header p {
+.topbar p {
   color: #aabce8;
   font-size: 10px;
   letter-spacing: 3px;
 }
 
-button {
-  cursor: pointer;
-  border: 0;
-  font-family: inherit;
-  font-weight: 900;
-  -webkit-tap-highlight-color: transparent;
-  touch-action: manipulation;
-}
-
-button:active {
-  transform: scale(0.96);
-}
-
-#soundBtn {
+.sound-button {
   margin-left: auto;
-  background: #293c6a;
+  padding: 12px;
   border: 1px solid #667eaf;
   border-radius: 12px;
-  padding: 12px;
-  font-size: 20px;
+  background: #293c6a;
   color: white;
+  font-size: 20px;
 }
 
 .stats {
@@ -73,71 +74,72 @@ button:active {
   margin-bottom: 17px;
 }
 
-.stats div {
-  background: linear-gradient(140deg, #304678, #1b294c);
+.stat {
+  padding: 12px;
   border: 1px solid #536b9e;
   border-radius: 13px;
-  padding: 12px;
-  text-align: center;
+  background: linear-gradient(140deg, #304678, #1b294c);
   color: #c5d4f4;
+  text-align: center;
   font-size: 12px;
-  font-weight: 800;
+  font-weight: 900;
 }
 
-.stats strong {
+.stat strong {
   display: block;
   color: #ffdc70;
   font-size: 23px;
 }
 
-.progress-label {
+.progress-info {
   display: flex;
   justify-content: space-between;
+  margin-bottom: 7px;
   color: #bdcbee;
   font-size: 12px;
   font-weight: 900;
-  margin-bottom: 7px;
 }
 
-.progress {
+.progress-track {
   height: 11px;
-  background: #253253;
-  border-radius: 20px;
-  overflow: hidden;
   margin-bottom: 14px;
+  overflow: hidden;
+  border-radius: 20px;
+  background: #253253;
 }
 
 #progressBar {
-  width: 0;
+  width: 0%;
   height: 100%;
+  border-radius: inherit;
   background: linear-gradient(90deg, #ffae35, #fff09a);
-  transition: width 0.2s;
+  transition: width .2s;
 }
 
 .game-area {
   position: relative;
+  overflow: hidden;
   border: 3px solid #526da5;
   border-radius: 16px;
-  overflow: hidden;
   background: #142342;
   box-shadow: 0 15px 45px #0006;
 }
 
-canvas {
+#gameCanvas {
+  display: block;
   width: 100%;
   height: auto;
-  display: block;
   touch-action: none;
 }
 
 .overlay {
   position: absolute;
   inset: 0;
-  background: #0b1129dc;
+  z-index: 2;
   display: grid;
   place-items: center;
   padding: 15px;
-  z-index: 2;
+  background: #0b1129dc;
 }
 
 .overlay.hidden {
@@ -145,22 +147,22 @@ canvas {
 }
 
 .panel {
-  max-width: 390px;
   width: 100%;
-  text-align: center;
+  max-width: 390px;
   padding: 25px;
   border: 1px solid #7187bc;
   border-radius: 22px;
   background: linear-gradient(145deg, #344a7c, #192447);
+  text-align: center;
 }
 
-.big {
+.big-emoji {
   font-size: 58px;
 }
 
 .panel h2 {
-  color: #ffda70;
   margin: 8px 0;
+  color: #ffda70;
 }
 
 .panel p {
@@ -169,19 +171,19 @@ canvas {
   line-height: 1.6;
 }
 
-#mainBtn {
+.main-button {
+  margin-top: 18px;
+  padding: 14px 25px;
+  border-radius: 30px;
   background: linear-gradient(90deg, #ffb83f, #ffe58b);
   color: #30243a;
-  border-radius: 30px;
-  padding: 14px 25px;
-  margin-top: 18px;
   font-size: 15px;
 }
 
 .controls {
   display: flex;
-  justify-content: space-between;
   align-items: center;
+  justify-content: space-between;
   gap: 15px;
   margin-top: 17px;
 }
@@ -195,42 +197,41 @@ canvas {
   width: 47px;
   height: 43px;
   margin: 2px;
-  color: white;
-  background: #304878;
   border: 1px solid #6b82b7;
   border-radius: 10px;
+  background: #304878;
+  color: white;
   font-size: 18px;
   touch-action: none;
-  user-select: none;
 }
 
-.actions {
+.action-buttons {
   display: flex;
   gap: 10px;
 }
 
-.actions button {
+.action-buttons button {
   padding: 13px 20px;
   border-radius: 12px;
   background: #344a7b;
   color: white;
 }
 
-#magnetBtn {
-  background: linear-gradient(90deg, #ffb83f, #ffe58b);
-  color: #30243a;
+.magnet-button {
+  background: linear-gradient(90deg, #ffb83f, #ffe58b) !important;
+  color: #30243a !important;
 }
 
-#pauseBtn {
+.pause-button {
   min-width: 120px;
 }
 
 .hint,
 footer {
+  margin-top: 20px;
   color: #a8b9e3;
   text-align: center;
   font-size: 12px;
-  margin-top: 20px;
 }
 
 @media (max-width: 650px) {
@@ -238,7 +239,7 @@ footer {
     padding: 10px;
   }
 
-  header h1 {
+  .topbar h1 {
     font-size: 21px;
   }
 
@@ -247,11 +248,11 @@ footer {
     gap: 7px;
   }
 
-  .stats div {
+  .stat {
     padding: 9px;
   }
 
-  .stats strong {
+  .stat strong {
     font-size: 19px;
   }
 
@@ -263,11 +264,11 @@ footer {
     flex-direction: column;
   }
 
-  .actions {
+  .action-buttons {
     width: 100%;
   }
 
-  .actions button {
+  .action-buttons button {
     flex: 1;
   }
 
