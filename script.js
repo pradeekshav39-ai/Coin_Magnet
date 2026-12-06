@@ -639,3 +639,17 @@ mainBtn.addEventListener("click", startGame);
 // Draw the game background before the player starts.
 draw();
 updateHUD();
+
+export const WIDTH = 900;
+export const HEIGHT = 520;
+
+export const LEVELS = [
+  { target: 10, obstacles: 2, speed: 1.5, magnet: 125, name: "MAGNETIC MEADOW" },
+  { target: 15, obstacles: 4, speed: 2.2, magnet: 110, name: "GOLDEN CAVE" },
+  { target: 20, obstacles: 6, speed: 3, magnet: 100, name: "CRYSTAL FACTORY" }
+];
+
+export const PLAYER_RADIUS = 19;
+export const PLAYER_SPEED = 4;
+export const MAGNET_DURATION = 5000;
+export const INVINCIBLE_DURATION = 1000;
