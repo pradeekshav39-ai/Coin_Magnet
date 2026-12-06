@@ -1,0 +1,641 @@
+
+const canvas = document.getElementById("gameCanvas");
+const ctx = canvas.getContext("2d");
+
+const scoreDisplay = document.getElementById("score");
+const coinsDisplay = document.getElementById("coins");
+const livesDisplay = document.getElementById("lives");
+const levelDisplay = document.getElementById("level");
+const progressBar = document.getElementById("progressBar");
+const progressText = document.getElementById("progressText");
+
+const overlay = document.getElementById("overlay");
+const overlayEmoji = document.getElementById("overlayEmoji");
+const overlayTitle = document.getElementById("overlayTitle");
+const overlayMessage = document.getElementById("overlayMessage");
+const mainBtn = document.getElementById("mainBtn");
+
+const levels = [
+  { target: 10, speed: 3, obstacles: 2, magnet: 115, name: "MAGNETIC MEADOW" },
+  { target: 15, speed: 3.8, obstacles: 4, magnet: 105, name: "GOLDEN CAVE" },
+  { target: 20, speed: 4.5, obstacles: 6, magnet: 95, name: "CRYSTAL FACTORY" }
+];
+
+let level = 0;
+let score = 0;
+let lives = 3;
+let collected = 0;
+let coins = [];
+let obstacles = [];
+let particles = [];
+let running = false;
+let paused = false;
+let animationId = null;
+let soundOn = true;
+let magnetActive = false;
+let magnetTimer = 0;
+let invincibleTimer = 0;
+let lastTime = 0;
+let totalTime = 0;
+
+const player = {
+  x: 450,
+  y: 260,
+  radius: 19,
+  speed: 4,
+  dx: 0,
+  dy: 0
+};
+
+const keys = {};
+const touchDirections = new Set();
+
+let audioContext = null;
+
+function playSound(frequency = 500, duration = 0.08) {
+  if (!soundOn) return;
+
+  try {
+    audioContext ??= new (window.AudioContext || window.webkitAudioContext)();
+
+    if (audioContext.state === "suspended") {
+      audioContext.resume();
+    }
+
+    const oscillator = audioContext.createOscillator();
+    const gain = audioContext.createGain();
+
+    oscillator.connect(gain);
+    gain.connect(audioContext.destination);
+
+    oscillator.frequency.value = frequency;
+    oscillator.type = "sine";
+
+    gain.gain.setValueAtTime(0.08, audioContext.currentTime);
+    gain.gain.exponentialRampToValueAtTime(
+      0.001,
+      audioContext.currentTime + duration
+    );
+
+    oscillator.start();
+    oscillator.stop(audioContext.currentTime + duration);
+  } catch (error) {
+    console.log("Audio unavailable");
+  }
+}
+
+function updateHUD() {
+  const target = levels[level].target;
+  const percentage = Math.min(100, (collected / target) * 100);
+
+  scoreDisplay.textContent = score;
+  coinsDisplay.textContent = `${collected} / ${target}`;
+  livesDisplay.textContent = lives;
+  levelDisplay.textContent = level + 1;
+  progressBar.style.width = percentage + "%";
+  progressText.textContent = Math.floor(percentage) + "%";
+}
+
+function randomPosition(radius = 15) {
+  return {
+    x: 45 + Math.random() * (canvas.width - 90),
+    y: 45 + Math.random() * (canvas.height - 90)
+  };
+}
+
+function createCoins() {
+  coins = [];
+
+  const target = levels[level].target;
+
+  for (let i = 0; i < target + 4; i++) {
+    const pos = randomPosition();
+
+    coins.push({
+      x: pos.x,
+      y: pos.y,
+      radius: 10,
+      rotation: Math.random() * Math.PI * 2,
+      collected: false
+    });
+  }
+}
+
+function createObstacles() {
+  obstacles = [];
+
+  for (let i = 0; i < levels[level].obstacles; i++) {
+    const pos = randomPosition(22);
+
+    obstacles.push({
+      x: pos.x,
+      y: pos.y,
+      radius: 21,
+      dx: (Math.random() > 0.5 ? 1 : -1) * (1.2 + level * 0.4),
+      dy: (Math.random() > 0.5 ? 1 : -1) * (1 + level * 0.3),
+      phase: Math.random() * 6
+    });
+  }
+}
+
+function resetPlayer() {
+  player.x = canvas.width / 2;
+  player.y = canvas.height / 2;
+  player.dx = 0;
+  player.dy = 0;
+  invincibleTimer = 0;
+}
+
+function startLevel() {
+  collected = 0;
+  lives = 3;
+  magnetActive = false;
+  magnetTimer = 0;
+  paused = false;
+
+  resetPlayer();
+  createCoins();
+  createObstacles();
+  updateHUD();
+
+  running = true;
+  overlay.classList.add("hidden");
+  lastTime = 0;
+
+  cancelAnimationFrame(animationId);
+  animationId = requestAnimationFrame(gameLoop);
+}
+
+function startGame() {
+  level = 0;
+  score = 0;
+  totalTime = 0;
+  startLevel();
+  playSound(600);
+}
+
+function showOverlay(emoji, title, message, buttonText, action) {
+  running = false;
+  cancelAnimationFrame(animationId);
+
+  overlayEmoji.textContent = emoji;
+  overlayTitle.textContent = title;
+  overlayMessage.textContent = message;
+  mainBtn.textContent = buttonText;
+  mainBtn.onclick = action;
+
+  overlay.classList.remove("hidden");
+}
+
+function nextLevel() {
+  if (level < levels.length - 1) {
+    level++;
+
+    showOverlay(
+      "🌟",
+      `LEVEL ${level} COMPLETE!`,
+      `Amazing! You collected all the coins. Get ready for ${levels[level].name}!`,
+      "NEXT LEVEL ▶",
+      startLevel
+    );
+
+    playSound(750, 0.2);
+  } else {
+    showOverlay(
+      "🏆",
+      "YOU ARE A CHAMPION!",
+      `You completed all 3 levels! Final score: ${score}. Total coins collected: ${levels.reduce((sum, item) => sum + item.target, 0)}.`,
+      "PLAY AGAIN ↻",
+      startGame
+    );
+
+    playSound(900, 0.3);
+  }
+}
+
+function loseGame() {
+  showOverlay(
+    "💔",
+    "GAME OVER",
+    `Don't give up! Your score was ${score}. Try again and collect more coins!`,
+    "TRY AGAIN ↻",
+    startGame
+  );
+}
+
+function collectCoin(coin) {
+  if (coin.collected) return;
+
+  coin.collected = true;
+  collected++;
+  score += 10;
+
+  playSound(650 + Math.random() * 250);
+
+  createParticles(coin.x, coin.y, "#ffd54f", 9);
+  updateHUD();
+
+  if (collected >= levels[level].target) {
+    setTimeout(() => {
+      if (running) nextLevel();
+    }, 350);
+  }
+}
+
+function createParticles(x, y, color, amount = 6) {
+  for (let i = 0; i < amount; i++) {
+    const angle = Math.random() * Math.PI * 2;
+    const speed = 1 + Math.random() * 3;
+
+    particles.push({
+      x,
+      y,
+      dx: Math.cos(angle) * speed,
+      dy: Math.sin(angle) * speed,
+      life: 1,
+      color
+    });
+  }
+}
+
+function drawBackground() {
+  const gradient = ctx.createLinearGradient(0, 0, 900, 520);
+  gradient.addColorStop(0, "#172e52");
+  gradient.addColorStop(1, "#101a34");
+
+  ctx.fillStyle = gradient;
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  ctx.strokeStyle = "#ffffff0b";
+  ctx.lineWidth = 1;
+
+  for (let x = 0; x <= canvas.width; x += 40) {
+    ctx.beginPath();
+    ctx.moveTo(x, 0);
+    ctx.lineTo(x, canvas.height);
+    ctx.stroke();
+  }
+
+  for (let y = 0; y <= canvas.height; y += 40) {
+    ctx.beginPath();
+    ctx.moveTo(0, y);
+    ctx.lineTo(canvas.width, y);
+    ctx.stroke();
+  }
+
+  for (let i = 0; i < 24; i++) {
+    const x = (i * 127 + 35) % canvas.width;
+    const y = (i * 83 + 25) % canvas.height;
+
+    ctx.fillStyle = "#ffffff35";
+    ctx.beginPath();
+    ctx.arc(x, y, 2, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  ctx.strokeStyle = "#ffffff18";
+  ctx.lineWidth = 4;
+  ctx.strokeRect(3, 3, canvas.width - 6, canvas.height - 6);
+}
+
+function drawCoins() {
+  coins.forEach(coin => {
+    if (coin.collected) return;
+
+    coin.rotation += 0.035;
+
+    ctx.save();
+    ctx.translate(coin.x, coin.y);
+    ctx.rotate(coin.rotation);
+
+    ctx.shadowColor = "#ffc83d";
+    ctx.shadowBlur = 15;
+
+    ctx.fillStyle = "#ffc43d";
+    ctx.beginPath();
+    ctx.arc(0, 0, coin.radius, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.shadowBlur = 0;
+    ctx.strokeStyle = "#fff1a4";
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    ctx.fillStyle = "#a76a0b";
+    ctx.font = "bold 13px Arial";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText("$", 0, 1);
+
+    ctx.restore();
+  });
+}
+
+function drawObstacles() {
+  obstacles.forEach(obstacle => {
+    ctx.save();
+
+    ctx.shadowColor = "#ff5555";
+    ctx.shadowBlur = 13;
+
+    ctx.fillStyle = "#e74d69";
+    ctx.beginPath();
+    ctx.arc(obstacle.x, obstacle.y, obstacle.radius, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.shadowBlur = 0;
+    ctx.strokeStyle = "#ff9ca9";
+    ctx.lineWidth = 3;
+    ctx.stroke();
+
+    ctx.fillStyle = "#fff";
+    ctx.font = "bold 17px Arial";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText("!", obstacle.x, obstacle.y);
+
+    ctx.restore();
+  });
+}
+
+function drawPlayer() {
+  if (invincibleTimer > 0 && Math.floor(invincibleTimer / 7) % 2 === 0) {
+    return;
+  }
+
+  ctx.save();
+
+  if (magnetActive) {
+    ctx.beginPath();
+    ctx.arc(player.x, player.y, levels[level].magnet, 0, Math.PI * 2);
+    ctx.fillStyle = "#67bfff12";
+    ctx.fill();
+    ctx.strokeStyle = "#65c7ff55";
+    ctx.setLineDash([8, 8]);
+    ctx.stroke();
+    ctx.setLineDash([]);
+  }
+
+  ctx.shadowColor = "#67c9ff";
+  ctx.shadowBlur = 18;
+
+  ctx.fillStyle = "#48a8ed";
+  ctx.beginPath();
+  ctx.arc(player.x, player.y, player.radius, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.shadowBlur = 0;
+  ctx.strokeStyle = "#bceaff";
+  ctx.lineWidth = 3;
+  ctx.stroke();
+
+  ctx.font = "24px Arial";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText("🧲", player.x, player.y + 1);
+
+  ctx.restore();
+}
+
+function drawParticles() {
+  particles.forEach(particle => {
+    ctx.globalAlpha = particle.life;
+    ctx.fillStyle = particle.color;
+    ctx.beginPath();
+    ctx.arc(particle.x, particle.y, 3, 0, Math.PI * 2);
+    ctx.fill();
+
+    particle.x += particle.dx;
+    particle.y += particle.dy;
+    particle.life -= 0.025;
+  });
+
+  ctx.globalAlpha = 1;
+  particles = particles.filter(particle => particle.life > 0);
+}
+
+function drawLevelLabel() {
+  ctx.fillStyle = "#ffffffbb";
+  ctx.font = "bold 13px Arial";
+  ctx.textAlign = "left";
+  ctx.fillText(`LEVEL ${level + 1} • ${levels[level].name}`, 18, 25);
+}
+
+function draw() {
+  drawBackground();
+  drawLevelLabel();
+  drawCoins();
+  drawObstacles();
+  drawParticles();
+  drawPlayer();
+}
+
+function getDirection() {
+  let dx = 0;
+  let dy = 0;
+
+  if (keys.ArrowLeft || keys.a || touchDirections.has("left")) dx--;
+  if (keys.ArrowRight || keys.d || touchDirections.has("right")) dx++;
+  if (keys.ArrowUp || keys.w || touchDirections.has("up")) dy--;
+  if (keys.ArrowDown || keys.s || touchDirections.has("down")) dy++;
+
+  if (dx && dy) {
+    dx *= 0.7071;
+    dy *= 0.7071;
+  }
+
+  return { dx, dy };
+}
+
+function updatePlayer(delta) {
+  const direction = getDirection();
+  const step = Math.min(delta / 16.67, 2);
+
+  player.x += direction.dx * player.speed * step;
+  player.y += direction.dy * player.speed * step;
+
+  player.x = Math.max(player.radius + 5,
+    Math.min(canvas.width - player.radius - 5, player.x));
+
+  player.y = Math.max(player.radius + 5,
+    Math.min(canvas.height - player.radius - 5, player.y));
+}
+
+function updateCoins() {
+  const magnetRange = levels[level].magnet;
+
+  coins.forEach(coin => {
+    if (coin.collected) return;
+
+    const dx = player.x - coin.x;
+    const dy = player.y - coin.y;
+    const distance = Math.hypot(dx, dy);
+
+    if (magnetActive && distance < magnetRange) {
+      coin.x += (dx / Math.max(distance, 1)) * 2.8;
+      coin.y += (dy / Math.max(distance, 1)) * 2.8;
+    }
+
+    if (distance < player.radius + coin.radius + 4) {
+      collectCoin(coin);
+    }
+  });
+}
+
+function updateObstacles(delta) {
+  const step = Math.min(delta / 16.67, 2);
+
+  obstacles.forEach(obstacle => {
+    obstacle.x += obstacle.dx * step;
+    obstacle.y += obstacle.dy * step;
+
+    if (obstacle.x < obstacle.radius ||
+        obstacle.x > canvas.width - obstacle.radius) {
+      obstacle.dx *= -1;
+    }
+
+    if (obstacle.y < obstacle.radius ||
+        obstacle.y > canvas.height - obstacle.radius) {
+      obstacle.dy *= -1;
+    }
+
+    const distance = Math.hypot(
+      player.x - obstacle.x,
+      player.y - obstacle.y
+    );
+
+    if (distance < player.radius + obstacle.radius && invincibleTimer <= 0) {
+      lives--;
+      invincibleTimer = 1000;
+      playSound(160, 0.2);
+
+      createParticles(player.x, player.y, "#ff647e", 15);
+      updateHUD();
+
+      const angle = Math.atan2(
+        player.y - obstacle.y,
+        player.x - obstacle.x
+      );
+
+      player.x += Math.cos(angle) * 32;
+      player.y += Math.sin(angle) * 32;
+
+      if (lives <= 0) {
+        loseGame();
+      }
+    }
+  });
+}
+
+function update(delta) {
+  totalTime += delta;
+
+  if (invincibleTimer > 0) {
+    invincibleTimer -= delta;
+  }
+
+  if (magnetActive) {
+    magnetTimer -= delta;
+
+    if (magnetTimer <= 0) {
+      magnetActive = false;
+    }
+  }
+
+  updatePlayer(delta);
+  updateCoins();
+  updateObstacles(delta);
+}
+
+function gameLoop(timestamp) {
+  if (!running || paused) return;
+
+  const delta = lastTime ? Math.min(timestamp - lastTime, 40) : 16.67;
+  lastTime = timestamp;
+
+  update(delta);
+  draw();
+
+  if (running && !paused) {
+    animationId = requestAnimationFrame(gameLoop);
+  }
+}
+
+function activateMagnet() {
+  if (!running || paused || magnetActive) return;
+
+  magnetActive = true;
+  magnetTimer = 5000;
+
+  playSound(850, 0.15);
+}
+
+function togglePause() {
+  if (!running) return;
+
+  paused = !paused;
+
+  if (paused) {
+    cancelAnimationFrame(animationId);
+
+    overlayEmoji.textContent = "⏸️";
+    overlayTitle.textContent = "GAME PAUSED";
+    overlayMessage.textContent = "Take a break! Your adventure is waiting.";
+    mainBtn.textContent = "RESUME ▶";
+    mainBtn.onclick = togglePause;
+
+    overlay.classList.remove("hidden");
+  } else {
+    overlay.classList.add("hidden");
+    lastTime = 0;
+    animationId = requestAnimationFrame(gameLoop);
+  }
+}
+
+window.addEventListener("keydown", event => {
+  const validKeys = [
+    "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight",
+    "w", "a", "s", "d", "W", "A", "S", "D", " "
+  ];
+
+  if (validKeys.includes(event.key)) {
+    event.preventDefault();
+  }
+
+  keys[event.key] = true;
+});
+
+window.addEventListener("keyup", event => {
+  keys[event.key] = false;
+});
+
+document.querySelectorAll(".move-btn").forEach(button => {
+  const direction = button.dataset.direction;
+
+  button.addEventListener("pointerdown", event => {
+    event.preventDefault();
+    touchDirections.add(direction);
+    button.setPointerCapture(event.pointerId);
+  });
+
+  const release = () => touchDirections.delete(direction);
+
+  button.addEventListener("pointerup", release);
+  button.addEventListener("pointercancel", release);
+  button.addEventListener("lostpointercapture", release);
+});
+
+document.getElementById("magnetBtn").addEventListener("click", activateMagnet);
+document.getElementById("pauseBtn").addEventListener("click", togglePause);
+
+document.getElementById("soundBtn").addEventListener("click", () => {
+  soundOn = !soundOn;
+  document.getElementById("soundBtn").textContent = soundOn ? "🔊" : "🔇";
+  if (soundOn) playSound(500);
+});
+
+mainBtn.addEventListener("click", startGame);
+
+// Draw the game background before the player starts.
+draw();
+updateHUD();

@@ -1,0 +1,80 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#10152f">
+  <title>Coin Magnet | Arcade Adventure</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="game-shell">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-icon">🧲</span>
+        <div>
+          <h1>COIN MAGNET</h1>
+          <p>MAGNETIC COIN ADVENTURE</p>
+        </div>
+      </div>
+      <button id="soundBtn" class="icon-btn" aria-label="Toggle sound">🔊</button>
+    </header>
+
+    <section class="stats">
+      <div class="stat"><span>⭐ SCORE</span><strong id="score">0</strong></div>
+      <div class="stat"><span>🪙 COINS</span><strong id="coins">0 / 10</strong></div>
+      <div class="stat"><span>❤️ LIVES</span><strong id="lives">3</strong></div>
+      <div class="stat"><span>🏆 LEVEL</span><strong id="level">1</strong></div>
+    </section>
+
+    <section class="progress-area">
+      <div class="progress-label">
+        <span>COIN COLLECTION</span>
+        <span id="progressText">0%</span>
+      </div>
+      <div class="progress-track"><div id="progressBar"></div></div>
+    </section>
+
+    <section class="canvas-wrap">
+      <canvas id="gameCanvas" width="900" height="520"
+        aria-label="Coin Magnet game area"></canvas>
+
+      <div id="overlay" class="overlay">
+        <div class="overlay-card">
+          <div id="overlayEmoji" class="big-emoji">🧲</div>
+          <h2 id="overlayTitle">COIN MAGNET</h2>
+          <p id="overlayMessage">Collect coins, use your magnetic power and avoid obstacles!</p>
+          <button id="mainBtn" class="main-btn">START GAME ▶</button>
+          <p class="small-note">A magnetic adventure awaits!</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="controls">
+      <div class="keyboard-hint">
+        <strong>⌨ LAPTOP:</strong> Arrow keys or WASD to move
+      </div>
+      <div class="mobile-controls">
+        <button class="move-btn up" data-direction="up">▲</button>
+        <div class="middle-controls">
+          <button class="move-btn" data-direction="left">◀</button>
+          <button class="move-btn" data-direction="down">▼</button>
+          <button class="move-btn" data-direction="right">▶</button>
+        </div>
+      </div>
+      <div class="action-controls">
+        <button id="magnetBtn" class="magnet-btn">🧲 MAGNET</button>
+        <button id="pauseBtn" class="pause-btn">Ⅱ PAUSE</button>
+      </div>
+    </section>
+
+    <footer>
+      <span>✨ Collect • Attract • Win ✨</span>
+      <span>COIN MAGNET © 2026</span>
+    </footer>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
