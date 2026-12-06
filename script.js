@@ -674,3 +674,22 @@ export const state = {
     radius: 19
   }
 };
+
+import { WIDTH, HEIGHT } from "./config.js";
+
+export const canvas = document.getElementById("gameCanvas");
+export const ctx = canvas.getContext("2d");
+
+canvas.width = WIDTH;
+canvas.height = HEIGHT;
+
+export function randomPosition() {
+  return {
+    x: 40 + Math.random() * (WIDTH - 80),
+    y: 40 + Math.random() * (HEIGHT - 80)
+  };
+}
+
+export function distance(a, b) {
+  return Math.hypot(a.x - b.x, a.y - b.y);
+}
