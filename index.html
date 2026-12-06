@@ -3,71 +3,78 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#10152f">
-  <title>Coin Magnet - 2D Adventure</title>
-  <link rel="stylesheet" href="style.css">
+  <title>Coin Magnet</title>
+  <link rel="stylesheet" href="./style.css">
 </head>
-  <script src="script.js"></script>
 <body>
-  <main class="shell">
-    <header>
-      <div class="logo">🧲</div>
+  <main class="container">
+    <header class="topbar">
+      <div class="brand-icon">🧲</div>
       <div>
         <h1>COIN MAGNET</h1>
-        <p>MAGNETIC COIN ADVENTURE</p>
+        <p>COLLECT • ATTRACT • WIN</p>
       </div>
-      <button id="soundBtn" aria-label="Toggle sound">🔊</button>
+      <button id="soundBtn" class="sound-button" type="button">🔊</button>
     </header>
 
     <section class="stats">
-      <div>⭐ SCORE<strong id="score">0</strong></div>
-      <div>🪙 COINS<strong id="coins">0/10</strong></div>
-      <div>❤️ LIVES<strong id="lives">3</strong></div>
-      <div>🏆 LEVEL<strong id="level">1</strong></div>
+      <div class="stat">⭐ SCORE<strong id="score">0</strong></div>
+      <div class="stat">🪙 COINS<strong id="coins">0/10</strong></div>
+      <div class="stat">❤️ LIVES<strong id="lives">3</strong></div>
+      <div class="stat">🏆 LEVEL<strong id="level">1</strong></div>
     </section>
 
-    <div class="progress-label">
+    <div class="progress-info">
       <span>COIN COLLECTION</span>
       <span id="progressText">0%</span>
     </div>
-    <div class="progress"><div id="progressBar"></div></div>
+    <div class="progress-track">
+      <div id="progressBar"></div>
+    </div>
 
     <section class="game-area">
       <canvas id="gameCanvas" width="900" height="520"></canvas>
 
       <div id="overlay" class="overlay">
         <div class="panel">
-          <div id="overlayEmoji" class="big">🧲</div>
+          <div id="overlayEmoji" class="big-emoji">🧲</div>
           <h2 id="overlayTitle">COIN MAGNET</h2>
           <p id="overlayMessage">
-            Collect coins, activate your magnet and avoid obstacles!
+            Collect coins using your magnet. Avoid the red obstacles!
           </p>
-          <button id="mainBtn">START GAME ▶</button>
+          <button id="mainBtn" class="main-button" type="button">
+            START GAME ▶
+          </button>
         </div>
       </div>
     </section>
 
     <section class="controls">
       <div class="dpad">
-        <button data-dir="up" aria-label="Move up">▲</button>
-        <div>
-          <button data-dir="left" aria-label="Move left">◀</button>
-          <button data-dir="down" aria-label="Move down">▼</button>
-          <button data-dir="right" aria-label="Move right">▶</button>
+        <button type="button" data-dir="up">▲</button>
+        <div class="dpad-row">
+          <button type="button" data-dir="left">◀</button>
+          <button type="button" data-dir="down">▼</button>
+          <button type="button" data-dir="right">▶</button>
         </div>
       </div>
 
-      <div class="actions">
-        <button id="magnetBtn">🧲 MAGNET</button>
-        <button id="pauseBtn">Ⅱ PAUSE</button>
+      <div class="action-buttons">
+        <button type="button" id="magnetBtn" class="magnet-button">
+          🧲 MAGNET
+        </button>
+        <button type="button" id="pauseBtn" class="pause-button">
+          Ⅱ PAUSE
+        </button>
       </div>
     </section>
 
-    <p class="hint">Laptop: Arrow keys / WASD | Mobile: Touch controls</p>
-    <footer>✨ COLLECT • ATTRACT • WIN ✨</footer>
+    <p class="hint">Laptop: Arrow keys / WASD | Mobile: Touch arrows</p>
+    <footer>✨ YOUR MAGNETIC ADVENTURE ✨</footer>
   </main>
 
-  <script src="script.js"></script>
+  <script src="./script.js"></script>
 </body>
 </html>
