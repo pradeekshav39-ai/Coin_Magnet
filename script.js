@@ -816,3 +816,48 @@ export function drawPlayer(ctx) {
   ctx.fillText("🧲", p.x, p.y);
   ctx.restore();
 }
+
+import { state } from "./state.js";
+import { randomPosition } from "./canvas.js";
+
+export function createCoins(amount) {
+  state.coins = [];
+
+  for (let i = 0; i < amount + 4; i++) {
+    const pos = randomPosition();
+    state.coins.push({
+      x: pos.x,
+      y: pos.y,
+      radius: 11,
+      rotation: Math.random() * 6,
+      collected: false
+    });
+  }
+}
+
+export function drawCoins(ctx) {
+  state.coins.forEach(coin => {
+    if (coin.collected) return;
+
+    coin.rotation += 0.025;
+    ctx.save();
+    ctx.translate(coin.x, coin.y);
+    ctx.rotate(coin.rotation);
+    ctx.shadowColor = "#ffd34e";
+    ctx.shadowBlur = 13;
+    ctx.fillStyle = "#ffc43d";
+    ctx.beginPath();
+    ctx.arc(0, 0, coin.radius, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.shadowBlur = 0;
+    ctx.strokeStyle = "#fff2a5";
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.fillStyle = "#9b6208";
+    ctx.font = "bold 14px Arial";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText("$", 0, 1);
+    ctx.restore();
+  });
+}
