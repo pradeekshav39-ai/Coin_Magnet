@@ -1140,3 +1140,58 @@ export function renderGame() {
   drawParticles(ctx);
   drawPlayer(ctx);
 }
+
+import { state } from "./state.js";
+import { updatePlayer } from "./player.js";
+import { updateObstacles } from "./obstacles.js";
+import { updateMagnet } from "./magnet.js";
+import { updateParticles } from "./particles.js";
+import { renderGame } from "./renderer.js";
+import { checkCollisions } from "./collision.js";
+
+let frame = null;
+let lastTime = 0;
+
+function update(delta, callbacks) {
+  updatePlayer(delta);
+  updateObstacles(delta);
+  updateMagnet(delta);
+
+  if (state.invincible > 0) {
+    state.invincible -= delta;
+  }
+
+  updateParticles();
+
+  checkCollisions(
+    callbacks.onLevelComplete,
+    callbacks.onGameOver
+  );
+}
+
+function animate(timestamp, callbacks) {
+  if (!state.running || state.paused) return;
+
+  const delta = lastTime
+    ? Math.min(timestamp - lastTime, 40)
+    : 16.67;
+
+  lastTime = timestamp;
+
+  update(delta, callbacks);
+  renderGame();
+
+  if (state.running && !state.paused) {
+    frame = requestAnimationFrame(t => animate(t, callbacks));
+  }
+}
+
+export function startLoop(callbacks) {
+  cancelAnimationFrame(frame);
+  lastTime = 0;
+  frame = requestAnimationFrame(t => animate(t, callbacks));
+}
+
+export function stopLoop() {
+  cancelAnimationFrame(frame);
+}
