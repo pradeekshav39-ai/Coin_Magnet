@@ -955,3 +955,42 @@ export function drawObstacles(ctx) {
   });
 }
 
+import { state } from "./state.js";
+
+export function createParticles(x, y, color = "#ffd34e", amount = 9) {
+  for (let i = 0; i < amount; i++) {
+    const angle = Math.random() * Math.PI * 2;
+    const speed = 1 + Math.random() * 3;
+
+    state.particles.push({
+      x, y,
+      dx: Math.cos(angle) * speed,
+      dy: Math.sin(angle) * speed,
+      life: 1,
+      color
+    });
+  }
+}
+
+export function updateParticles() {
+  state.particles.forEach(p => {
+    p.x += p.dx;
+    p.y += p.dy;
+    p.life -= 0.025;
+  });
+
+  state.particles = state.particles.filter(p => p.life > 0);
+}
+
+export function drawParticles(ctx) {
+  state.particles.forEach(p => {
+    ctx.globalAlpha = Math.max(0, p.life);
+    ctx.fillStyle = p.color;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, 3, 0, Math.PI * 2);
+    ctx.fill();
+  });
+
+  ctx.globalAlpha = 1;
+}
+
